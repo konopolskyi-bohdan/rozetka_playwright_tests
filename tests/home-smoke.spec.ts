@@ -1,4 +1,18 @@
 import { expect, test } from '../fixtures/app.fixture'
+import { readJsonFile } from '../utils/jsonUtils'
+
+type SearchData = {
+  queries: string[]
+  negativeQueries: string[]
+}
+
+type LinksData = {
+  supportLinks: Array<{ name: string; pattern: string }>
+  socialLinks: string[]
+}
+
+const searchData = readJsonFile<SearchData>('testData/searchData.json')
+const linksData = readJsonFile<LinksData>('testData/linksData.json')
 
 test.describe('Rozetka home scenarios', () => {
   test.beforeEach(async ({ homePage }) => {
@@ -13,8 +27,8 @@ test.describe('Rozetka home scenarios', () => {
   })
 
   test('search field accepts text and keeps value', async ({ homePage }) => {
-    await homePage.typeInSearch('ноутбук')
-    await expect(homePage.searchInput).toHaveValue('ноутбук')
+    await homePage.typeInSearch(searchData.queries[0])
+    await expect(homePage.searchInput).toHaveValue(searchData.queries[0])
     await expect(homePage.clearSearchButton).toBeVisible()
   })
 
@@ -45,13 +59,15 @@ test.describe('Rozetka home scenarios', () => {
   })
 
   test('help center link points to support portal', async ({ homePage }) => {
+    const helpCenterDomain = linksData.supportLinks.find(link => link.name === 'helpCenter')?.pattern ?? 'help.rozetka.com.ua'
     await expect(homePage.helpCenterLink).toBeVisible()
-    await expect(homePage.helpCenterLink).toHaveAttribute('href', /help\.rozetka\.com\.ua/)
+    await expect(homePage.helpCenterLink).toHaveAttribute('href', new RegExp(helpCenterDomain.replace('.', '\\.')))
   })
 
   test('chat link points to telegram bot', async ({ homePage }) => {
+    const chatDomain = linksData.supportLinks.find(link => link.name === 'chat')?.pattern ?? 't.me'
     await expect(homePage.chatLink).toBeVisible()
-    await expect(homePage.chatLink).toHaveAttribute('href', /t\.me/)
+    await expect(homePage.chatLink).toHaveAttribute('href', new RegExp(chatDomain.replace('.', '\\.')))
   })
 
   test('stores link opens retail locations page', async ({ homePage }) => {

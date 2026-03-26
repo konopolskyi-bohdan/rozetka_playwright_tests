@@ -1,0 +1,19 @@
+{
+  "supportLinks": [
+    {
+      "name": "helpCenter",
+      "pattern": "help.rozetka.com.ua"
+    },
+    {
+      "name": "chat",
+      "pattern": "t.me"
+    }
+  ],
+  "socialLinks": [
+    "tiktok.com",
+    "facebook.com",
+    "instagram.com",
+    "x.com",
+    "viber.com"
+  ]
+}
